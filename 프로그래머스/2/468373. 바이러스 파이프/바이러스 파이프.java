@@ -3,20 +3,12 @@ import java.lang.*;
 import java.io.*;
 
 class Point{
-    int one;
-    int two;
+    int to;
+    int type;
     
-    public Point(int one,int two){
-        this.one = one;
-        this.two = two;
-    }
-    
-    public int getOne(){
-        return one;
-    }
-    
-    public int getTwo(){
-        return two;
+    public Point(int to,int type){
+        this.to = to;
+        this.type = type;
     }
 }
 
@@ -29,69 +21,58 @@ class Solution {
         
         ArrayList<ArrayList<Point>> parr = new ArrayList<ArrayList<Point>>();
         
-        parr.add(new ArrayList<Point>());
-        parr.add(new ArrayList<Point>());
-        parr.add(new ArrayList<Point>());
-        
-        for(int i=0;i<edges.length;i++){
-            if(edges[i][2]==1){
-                parr.get(0).add(new Point(edges[i][0],edges[i][1]));
-            }else if(edges[i][2]==2){
-                parr.get(1).add(new Point(edges[i][0],edges[i][1]));
-            }else{
-                parr.get(2).add(new Point(edges[i][0],edges[i][1]));
-            }
+        for(int i=0;i<=n;i++){
+            parr.add(new ArrayList<Point>());
         }
         
-        parr.get(0).sort(Comparator.comparing(Point::getOne).thenComparing(Point::getTwo));
-        parr.get(1).sort(Comparator.comparing(Point::getOne).thenComparing(Point::getTwo));
-        parr.get(2).sort(Comparator.comparing(Point::getOne).thenComparing(Point::getTwo));
-
+        for(int i=0;i<edges.length;i++){
+            parr.get(edges[i][0]).add(new Point(edges[i][1],edges[i][2]));
+            parr.get(edges[i][1]).add(new Point(edges[i][0],edges[i][2]));
+        }
+        
         dfs(new char[k],0,k); 
         
         int vmax = Integer.MIN_VALUE;
-        ArrayList<Point> ptarr = new ArrayList<Point>();
-        
-        
+                
         for(char[] carr : tarr){
             
-            ArrayList<Integer> injected = new ArrayList<Integer>(); //감염된 노드
-            injected.add(infection);
-        
+            int[] visited = new int[n+1]; //감염된 노드
+            
+            visited[infection] = 1;
             
             for(int i=0;i<k;i++){ //carr 순회
-                if(carr[i] == '1'){
-                     ptarr = parr.get(0);
-                }else if(carr[i] == '2'){
-                     ptarr = parr.get(1);
-                }else{
-                     ptarr = parr.get(2);
+                
+                Queue<Integer> q = new LinkedList<Integer>();
+                
+                for(int j=1;j<=n;j++){
+                    if(visited[j]==1){
+                        q.add(j);
+                    }
                 }
                 
-                boolean changed = true;
-
-                while(changed){
-                        changed = false;
-
-                        for(Point pa : ptarr){
-
-                            if(injected.contains(pa.one)
-                                && !injected.contains(pa.two)){
-
-                                injected.add(pa.two);
-                                changed = true;
-
-                            }else if(injected.contains(pa.two)
-                                && !injected.contains(pa.one)){
-
-                                injected.add(pa.one);
-                                changed = true;
-                            }
+                while(!q.isEmpty()){
+                    
+                    int a = q.poll();
+                    
+                    ArrayList<Point> plist = parr.get(a);
+                    
+                    for(Point p : plist){
+                        if(p.type == (carr[i] - '0') && visited[p.to] != 1){
+                            q.add(p.to);
+                            visited[p.to] = 1;
                         }
+                    }
                 }
                 
-                vmax = Math.max(vmax,injected.size());
             } 
+            
+            int temp = 0;
+            for(int w=1;w<=n;w++){
+                if(visited[w]==1){
+                    temp++;
+                }
+            }
+            vmax = Math.max(vmax,temp);
         }
         
         return vmax;
@@ -104,13 +85,13 @@ class Solution {
             return;
         }
         
-        temp[level] = '0';
-        dfs(temp,level+1,k);
-        
         temp[level] = '1';
         dfs(temp,level+1,k);
         
         temp[level] = '2';
+        dfs(temp,level+1,k);
+        
+        temp[level] = '3';
         dfs(temp,level+1,k);
     }
 }
